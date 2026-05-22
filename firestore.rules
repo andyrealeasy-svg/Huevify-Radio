@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidTrack(data) {
+      let hasRequired = data.keys().hasAll(['id', 'name', 'file_id', 'addedAt']);
+      let validKeys = data.keys().hasOnly(['id', 'name', 'file_id', 'addedAt', 'thumb_file_id']);
+      let hasValidTypes = data.id is string
+             && data.id.size() > 0 && data.id.size() <= 128
+             && data.name is string
+             && data.name.size() > 0 && data.name.size() <= 200
+             && data.file_id is string
+             && data.file_id.size() > 0 && data.file_id.size() <= 200
+             && data.addedAt is number
+             && (!data.keys().hasAny(['thumb_file_id']) || data.thumb_file_id is string);
+      return hasRequired && validKeys && hasValidTypes;
+    }
+
+    match /tracks/{trackId} {
+      allow read: if true;
+      allow create: if isValidTrack(request.resource.data);
+      allow update: if isValidTrack(request.resource.data);
+      allow delete: if true; 
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "entities": {
+    "Track": {
+      "title": "Track",
+      "description": "An audio track uploaded via Telegram.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "A unique identifier for the track."
+        },
+        "name": {
+          "type": "string"
+        },
+        "file_id": {
+          "type": "string",
+          "description": "The Telegram file_id."
+        },
+        "addedAt": {
+          "type": "number",
+          "description": "Timestamp when added."
+        }
+      },
+      "required": ["id", "name", "file_id", "addedAt"]
+    }
+  },
+  "firestore": {
+    "tracks": {
+      "schema": "Track",
+      "description": "Global list of tracks."
+    }
+  }
+}
